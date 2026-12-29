@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Academia da Captação</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="/">Academia da Captação</a>
+        <div class="auth-bar">
+          <span id="user-badge" class="badge hidden"></span>
+          <button id="btn-logout" class="btn btn-secondary hidden" type="button">Sair</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <h1>Domine a captação de imóveis com método</h1>
+        <p>
+          Plataforma servida via Cloudflare Workers, dados em D1, mídia privada no R2
+          e autenticação via Supabase Auth. Seu papel (aluno/admin) é validado no
+          servidor — nada do navegador é aceito sem conferência.
+        </p>
+      </section>
+
+      <section class="card" id="auth-section">
+        <h2>Entrar na plataforma</h2>
+        <form id="login-form" class="form">
+          <label>
+            E-mail
+            <input id="login-email" type="email" required autocomplete="email" placeholder="voce@exemplo.com" />
+          </label>
+          <label>
+            Senha
+            <input id="login-password" type="password" required autocomplete="current-password" placeholder="Sua senha" />
+          </label>
+          <div class="row">
+            <button class="btn" type="submit">Entrar</button>
+            <button id="btn-signup" class="btn btn-secondary" type="button">Criar conta</button>
+            <button id="btn-recover" class="btn btn-secondary" type="button">Esqueci minha senha</button>
+          </div>
+        </form>
+        <p id="auth-status" class="status">Verificando sessão…</p>
+        <details class="muted">
+          <summary>Desenvolvimento local: entrar com JWT colado</summary>
+          <div class="row" style="margin-top: 8px">
+            <input id="jwt-input" type="password" placeholder="Cole um JWT válido do Supabase Auth" autocomplete="off" />
+            <button id="btn-apply-token" class="btn btn-secondary" type="button">Aplicar token</button>
+          </div>
+        </details>
+      </section>
+
+      <section id="player-section" class="card hidden">
+        <h2 id="player-title">Aula</h2>
+        <video id="lesson-video" class="player-media" controls playsinline preload="metadata"></video>
+        <iframe id="lesson-pdf" class="player-media hidden" title="Material em PDF"></iframe>
+        <p id="player-status" class="status"></p>
+        <div class="row">
+          <button id="btn-mark-complete" class="btn" type="button">Marcar como concluída</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Catálogo de cursos</h2>
+        <div id="courses-grid" class="grid"></div>
+      </section>
+
+      <section id="course-detail" class="card hidden">
+        <button id="btn-back" class="btn btn-secondary" type="button">← Voltar ao catálogo</button>
+        <h2 id="detail-title"></h2>
+        <p id="detail-subtitle" class="muted"></p>
+        <p id="detail-description"></p>
+        <p id="detail-enrollment" class="badge"></p>
+        <div id="modules-list"></div>
+      </section>
+
+      <section id="admin-section" class="card hidden">
+        <h2>Painel admin</h2>
+        <h3>Novo curso</h3>
+        <form id="admin-course-form" class="form">
+          <div class="row">
+            <input id="admin-course-slug" type="text" required placeholder="slug-do-curso" />
+            <input id="admin-course-title" type="text" required placeholder="Título do curso" />
+          </div>
+          <button class="btn" type="submit">Criar curso</button>
+        </form>
+        <h3>Enviar mídia para uma aula (MP4/WebM/PDF)</h3>
+        <form id="admin-upload-form" class="form">
+          <div class="row">
+            <input id="admin-upload-lesson" type="text" required placeholder="ID da aula" />
+            <input id="admin-upload-file" type="file" required accept="video/mp4,video/webm,application/pdf" />
+          </div>
+          <button class="btn" type="submit">Enviar para o R2 privado</button>
+        </form>
+        <p id="admin-status" class="status"></p>
+      </section>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
