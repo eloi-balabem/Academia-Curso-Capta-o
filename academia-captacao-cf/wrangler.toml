@@ -1,0 +1,53 @@
+name = "academia-captacao"
+main = "src/index.ts"
+compatibility_date = "2025-04-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[vars]
+ENVIRONMENT = "development"
+ALLOWED_ORIGINS = "http://localhost:8787,http://127.0.0.1:8787"
+# SUPABASE_URL e SUPABASE_JWT_SECRET devem ser definidos em .dev.vars (local)
+# ou via `wrangler secret put` (staging/produção).
+
+[[d1_databases]]
+binding = "DB"
+database_name = "academia-captacao-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "./migrations"
+
+[[r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "academia-captacao-media-private"
+
+[env.staging]
+name = "academia-captacao-staging"
+vars = { ENVIRONMENT = "staging", ALLOWED_ORIGINS = "https://staging.seu-dominio.com.br" }
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "academia-captacao-db-staging"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "./migrations"
+
+[[env.staging.r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "academia-captacao-media-staging"
+
+[env.production]
+name = "academia-captacao"
+vars = { ENVIRONMENT = "production", ALLOWED_ORIGINS = "https://SEU-DOMINIO.com.br" }
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "academia-captacao-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "./migrations"
+
+[[env.production.r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "academia-captacao-media-private"

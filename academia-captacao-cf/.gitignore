@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.env.example
+dist/
+*.log
+# SQL gerado na migração contém dados reais — nunca commitar
+imports/

@@ -1,0 +1,21 @@
+{
+  "name": "academia-captacao-cf",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/worker.test.ts tests/migration.test.ts",
+    "db:migrate:local": "wrangler d1 migrations apply academia-captacao-db --local",
+    "db:seed:local": "wrangler d1 execute academia-captacao-db --local --file=./seeds/0001_seed_demo.sql",
+    "db:export:supabase": "node scripts/migrate-from-supabase.mjs",
+    "deploy:staging": "wrangler deploy --env staging",
+    "deploy:production": "wrangler deploy --env production"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250401.0",
+    "typescript": "^5.8.2",
+    "wrangler": "^4.10.0"
+  }
+}
