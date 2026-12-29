@@ -19,6 +19,7 @@ interface CourseRow {
   is_featured?: number;
   coming_soon?: number;
   sort_order?: number;
+  lesson_count?: number;
   is_published: number;
   created_at: string;
   updated_at: string;
@@ -78,10 +79,13 @@ export async function isUserEnrolled(
 
 export async function handleListCourses(request: Request, env: Env): Promise<Response> {
   const user = await getOptionalAuth(request, env);
+  const lessonCount = `(SELECT COUNT(*) FROM lessons l
+     INNER JOIN modules m ON m.id = l.module_id
+     WHERE m.course_id = courses.id) AS lesson_count`;
   const query =
     user?.role === 'admin'
-      ? `SELECT ${COURSE_COLUMNS} FROM courses ORDER BY sort_order ASC, created_at DESC`
-      : `SELECT ${COURSE_COLUMNS} FROM courses
+      ? `SELECT ${COURSE_COLUMNS}, ${lessonCount} FROM courses ORDER BY sort_order ASC, created_at DESC`
+      : `SELECT ${COURSE_COLUMNS}, ${lessonCount} FROM courses
          WHERE is_published = 1
          ORDER BY sort_order ASC, created_at DESC`;
 

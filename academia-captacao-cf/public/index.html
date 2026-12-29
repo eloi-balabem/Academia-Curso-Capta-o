@@ -7,98 +7,178 @@
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <header class="topbar">
-      <div class="container topbar-inner">
-        <a class="brand" href="/">Academia da Captação</a>
-        <div class="auth-bar">
-          <span id="user-badge" class="badge hidden"></span>
-          <button id="btn-logout" class="btn btn-secondary hidden" type="button">Sair</button>
+    <div class="layout">
+      <!-- Sidebar (mesmo padrão da página atual) -->
+      <aside class="ly-side" id="sidebar">
+        <div class="ly-brand">
+          <img
+            src="https://academy-cursos.vercel.app/brand/wordmark.png"
+            alt="Academia da Captação"
+            onerror="this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden')"
+          />
+          <span class="fallback-name hidden">Academia <em>da</em> Captação</span>
+          <span class="sub">Educação que transforma</span>
         </div>
+
+        <nav class="ly-nav">
+          <a href="#" data-nav="home" class="active">Início</a>
+          <a href="#" data-nav="cursos">Explorar cursos</a>
+          <a href="#" data-nav="categorias">Categorias</a>
+          <a href="#" data-nav="conta" id="nav-conta">Minha conta</a>
+        </nav>
+
+        <div class="spacer"></div>
+
+        <div class="welcome" id="welcome-card">
+          <h3 id="welcome-title">Bem-vindo à <em>Academia</em></h3>
+          <p id="welcome-text">Acesse suas trilhas, continue de onde parou e conclua cada etapa no seu ritmo.</p>
+          <button id="btn-welcome-login" class="btn btn-accent" type="button">Entrar</button>
+          <button id="btn-welcome-signup" class="btn" type="button">Criar conta grátis</button>
+        </div>
+      </aside>
+
+      <div class="ly-main">
+        <header class="topbar">
+          <button id="btn-menu" class="btn btn-ghost btn-sm" type="button" aria-label="Menu">☰</button>
+          <div class="search-box">
+            <input id="search-input" type="search" placeholder="Buscar cursos, trilhas e temas…" />
+          </div>
+          <div class="auth-bar">
+            <span id="user-badge" class="badge hidden"></span>
+            <button id="btn-auth-top" class="btn btn-accent btn-sm" type="button">Entrar</button>
+            <button id="btn-logout" class="btn btn-ghost btn-sm hidden" type="button">Sair</button>
+          </div>
+        </header>
+
+        <main class="container">
+          <!-- ===== HOME ===== -->
+          <div id="view-home">
+            <section class="hero">
+              <div>
+                <p class="eyebrow">Academia da Captação</p>
+                <h1>Aprenda. Evolua. <em>Transforme.</em></h1>
+                <p class="lead">
+                  A plataforma de educação digital que conecta você ao conhecimento que faz a diferença.
+                </p>
+                <button id="btn-explore" class="btn btn-accent btn-lg" type="button">Explorar Cursos</button>
+              </div>
+              <div class="hero-feat" id="featured-list" aria-label="Cursos em destaque"></div>
+            </section>
+
+            <section id="section-cursos">
+              <div class="section-head">
+                <h2 id="catalog-title">Cursos em Destaque</h2>
+                <a href="#" id="link-view-all">Ver todos</a>
+              </div>
+              <div id="courses-grid" class="grid"></div>
+              <p id="catalog-empty" class="muted hidden">Nenhum curso encontrado para essa busca.</p>
+            </section>
+
+            <section id="section-categorias">
+              <div class="section-head">
+                <h2>Explore por Categoria</h2>
+                <a href="#" id="link-view-cats">Ver todas as categorias</a>
+              </div>
+              <div id="categories-grid" class="cat-grid"></div>
+            </section>
+
+            <div id="category-sections"></div>
+
+            <section id="admin-section" class="panel hidden">
+              <h2>Painel admin</h2>
+              <p class="muted">Ações restritas a administradores (validadas no D1).</p>
+              <h3 style="margin-top:16px">Novo curso</h3>
+              <form id="admin-course-form" class="form">
+                <div class="row">
+                  <input id="admin-course-slug" type="text" required placeholder="slug-do-curso" />
+                  <input id="admin-course-title" type="text" required placeholder="Título do curso" />
+                </div>
+                <div><button class="btn btn-accent btn-sm" type="submit">Criar curso</button></div>
+              </form>
+              <h3 style="margin-top:20px">Enviar mídia para uma aula (MP4/WebM/PDF)</h3>
+              <form id="admin-upload-form" class="form">
+                <div class="row">
+                  <input id="admin-upload-lesson" type="text" required placeholder="ID da aula" />
+                  <input id="admin-upload-file" type="file" required accept="video/mp4,video/webm,application/pdf" />
+                </div>
+                <div><button class="btn btn-accent btn-sm" type="submit">Enviar para o R2 privado</button></div>
+              </form>
+              <p id="admin-status" class="status"></p>
+            </section>
+          </div>
+
+          <!-- ===== DETALHE DO CURSO ===== -->
+          <div id="view-course" class="hidden">
+            <button id="btn-back-home" class="btn btn-ghost btn-sm" type="button">← Voltar</button>
+            <section class="detail-hero">
+              <div class="bg" id="detail-bg"></div>
+              <p class="eyebrow" id="detail-eyebrow">Curso</p>
+              <h1 id="detail-title"></h1>
+              <p class="lead" id="detail-subtitle"></p>
+              <p id="detail-description"></p>
+              <div id="detail-meta" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"></div>
+              <div class="detail-price">
+                <span id="detail-price"></span>
+                <a id="detail-sales-btn" class="btn btn-accent hidden" href="#" target="_blank" rel="noopener">Quero me matricular</a>
+                <span id="detail-enrollment" class="badge hidden"></span>
+              </div>
+            </section>
+
+            <section id="player-section" class="player-card hidden">
+              <h2 id="player-title">Aula</h2>
+              <video id="lesson-video" class="player-media" controls playsinline preload="metadata"></video>
+              <iframe id="lesson-pdf" class="player-media hidden" title="Material em PDF"></iframe>
+              <p id="player-status" class="status"></p>
+              <button id="btn-mark-complete" class="btn btn-accent btn-sm" type="button">Marcar como concluída</button>
+            </section>
+
+            <div class="modules" id="modules-list"></div>
+          </div>
+
+          <!-- ===== LOGIN ===== -->
+          <div id="view-auth" class="hidden">
+            <div class="center-page" style="padding-top:8px">
+              <div class="auth-card">
+                <div class="brand-top">
+                  <img
+                    src="https://academy-cursos.vercel.app/brand/wordmark.png"
+                    alt="Academia da Captação"
+                    onerror="this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden')"
+                  />
+                  <span class="fallback-name hidden">Academia <em>da</em> Captação</span>
+                </div>
+                <h1 id="auth-title">Entrar na plataforma</h1>
+                <p class="lead" id="auth-lead">Acesse suas trilhas e continue aprendendo.</p>
+                <form id="login-form">
+                  <div class="field">
+                    <label for="login-email">E-mail</label>
+                    <input id="login-email" type="email" required autocomplete="email" placeholder="voce@exemplo.com" />
+                  </div>
+                  <div class="field">
+                    <label for="login-password">Senha</label>
+                    <input id="login-password" type="password" required autocomplete="current-password" placeholder="Sua senha" />
+                  </div>
+                  <button class="btn btn-accent" type="submit" style="width:100%" id="btn-login-submit">Entrar</button>
+                </form>
+                <div class="auth-switch">
+                  <span>Não tem conta? <button id="btn-signup" class="btn-link" type="button">Criar conta</button></span>
+                  <button id="btn-recover" class="btn-link" type="button">Esqueci minha senha</button>
+                </div>
+                <p id="auth-status" class="status">Verificando sessão…</p>
+                <p id="auth-error" class="err hidden"></p>
+                <details class="dev-token">
+                  <summary>Desenvolvimento local: entrar com JWT colado</summary>
+                  <div class="row">
+                    <input id="jwt-input" type="password" placeholder="Cole um JWT válido do Supabase Auth" autocomplete="off" />
+                    <button id="btn-apply-token" class="btn btn-ghost btn-sm" type="button">Aplicar</button>
+                  </div>
+                </details>
+              </div>
+            </div>
+          </div>
+        </main>
       </div>
-    </header>
-
-    <main class="container">
-      <section class="hero">
-        <h1>Domine a captação de imóveis com método</h1>
-        <p>
-          Plataforma servida via Cloudflare Workers, dados em D1, mídia privada no R2
-          e autenticação via Supabase Auth. Seu papel (aluno/admin) é validado no
-          servidor — nada do navegador é aceito sem conferência.
-        </p>
-      </section>
-
-      <section class="card" id="auth-section">
-        <h2>Entrar na plataforma</h2>
-        <form id="login-form" class="form">
-          <label>
-            E-mail
-            <input id="login-email" type="email" required autocomplete="email" placeholder="voce@exemplo.com" />
-          </label>
-          <label>
-            Senha
-            <input id="login-password" type="password" required autocomplete="current-password" placeholder="Sua senha" />
-          </label>
-          <div class="row">
-            <button class="btn" type="submit">Entrar</button>
-            <button id="btn-signup" class="btn btn-secondary" type="button">Criar conta</button>
-            <button id="btn-recover" class="btn btn-secondary" type="button">Esqueci minha senha</button>
-          </div>
-        </form>
-        <p id="auth-status" class="status">Verificando sessão…</p>
-        <details class="muted">
-          <summary>Desenvolvimento local: entrar com JWT colado</summary>
-          <div class="row" style="margin-top: 8px">
-            <input id="jwt-input" type="password" placeholder="Cole um JWT válido do Supabase Auth" autocomplete="off" />
-            <button id="btn-apply-token" class="btn btn-secondary" type="button">Aplicar token</button>
-          </div>
-        </details>
-      </section>
-
-      <section id="player-section" class="card hidden">
-        <h2 id="player-title">Aula</h2>
-        <video id="lesson-video" class="player-media" controls playsinline preload="metadata"></video>
-        <iframe id="lesson-pdf" class="player-media hidden" title="Material em PDF"></iframe>
-        <p id="player-status" class="status"></p>
-        <div class="row">
-          <button id="btn-mark-complete" class="btn" type="button">Marcar como concluída</button>
-        </div>
-      </section>
-
-      <section>
-        <h2>Catálogo de cursos</h2>
-        <div id="courses-grid" class="grid"></div>
-      </section>
-
-      <section id="course-detail" class="card hidden">
-        <button id="btn-back" class="btn btn-secondary" type="button">← Voltar ao catálogo</button>
-        <h2 id="detail-title"></h2>
-        <p id="detail-subtitle" class="muted"></p>
-        <p id="detail-description"></p>
-        <p id="detail-enrollment" class="badge"></p>
-        <div id="modules-list"></div>
-      </section>
-
-      <section id="admin-section" class="card hidden">
-        <h2>Painel admin</h2>
-        <h3>Novo curso</h3>
-        <form id="admin-course-form" class="form">
-          <div class="row">
-            <input id="admin-course-slug" type="text" required placeholder="slug-do-curso" />
-            <input id="admin-course-title" type="text" required placeholder="Título do curso" />
-          </div>
-          <button class="btn" type="submit">Criar curso</button>
-        </form>
-        <h3>Enviar mídia para uma aula (MP4/WebM/PDF)</h3>
-        <form id="admin-upload-form" class="form">
-          <div class="row">
-            <input id="admin-upload-lesson" type="text" required placeholder="ID da aula" />
-            <input id="admin-upload-file" type="file" required accept="video/mp4,video/webm,application/pdf" />
-          </div>
-          <button class="btn" type="submit">Enviar para o R2 privado</button>
-        </form>
-        <p id="admin-status" class="status"></p>
-      </section>
-    </main>
+    </div>
 
     <script type="module" src="/app.js"></script>
   </body>
