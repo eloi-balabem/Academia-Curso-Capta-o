@@ -13,6 +13,7 @@ interface CourseRow {
   hours?: number | null;
   cover_key?: string | null;
   thumbnail_key: string | null;
+  instructor_name?: string | null;
   price_cents?: number | null;
   old_price_cents?: number | null;
   sales_url?: string | null;
@@ -26,7 +27,7 @@ interface CourseRow {
 }
 
 const COURSE_COLUMNS = `id, slug, title, subtitle, description, category, level, hours,
-  cover_key, thumbnail_key, price_cents, old_price_cents, sales_url,
+  cover_key, thumbnail_key, instructor_name, price_cents, old_price_cents, sales_url,
   is_featured, coming_soon, sort_order, is_published, created_at, updated_at`;
 
 interface ModuleRow {
@@ -86,7 +87,7 @@ export async function handleListCourses(request: Request, env: Env): Promise<Res
     user?.role === 'admin'
       ? `SELECT ${COURSE_COLUMNS}, ${lessonCount} FROM courses ORDER BY sort_order ASC, created_at DESC`
       : `SELECT ${COURSE_COLUMNS}, ${lessonCount} FROM courses
-         WHERE is_published = 1
+         WHERE is_published = 1 OR coming_soon = 1
          ORDER BY sort_order ASC, created_at DESC`;
 
   const result = await env.DB.prepare(query).all<CourseRow>();
@@ -108,7 +109,9 @@ export async function handleGetCourse(
   if (!course) {
     throw new HttpError(404, 'Curso não encontrado.', 'COURSE_NOT_FOUND');
   }
-  if (!course.is_published && user?.role !== 'admin') {
+  // Cursos "em breve" (não publicados) têm página pública de apresentação,
+  // como no catálogo atual; rascunhos comuns continuam ocultos.
+  if (!course.is_published && !course.coming_soon && user?.role !== 'admin') {
     throw new HttpError(404, 'Curso não encontrado.', 'COURSE_NOT_FOUND');
   }
 

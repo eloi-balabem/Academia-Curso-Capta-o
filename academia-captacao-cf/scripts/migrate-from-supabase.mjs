@@ -41,6 +41,14 @@ export function d1UserId(supabaseUserId) {
   return `usr-${supabaseUserId}`;
 }
 
+function looksLikeHumanName(value) {
+  if (typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 80) return false;
+  if (/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(trimmed)) return false; // UUID não é nome
+  return /[a-zà-ÿ]/i.test(trimmed);
+}
+
 function deriveMediaType(lesson) {
   if (lesson.video_key || lesson.hls_key) return 'video';
   if (lesson.file_key) return 'pdf';
@@ -77,7 +85,7 @@ export function buildImportSql({ profiles = [], courses = [], modules = [], less
     lines.push(
       insertStmt(
         'courses',
-        ['id', 'slug', 'title', 'subtitle', 'description', 'category', 'level', 'hours', 'cover_key', 'thumbnail_key', 'price_cents', 'old_price_cents', 'sales_url', 'is_featured', 'coming_soon', 'sort_order', 'is_published', 'created_at', 'updated_at'],
+        ['id', 'slug', 'title', 'subtitle', 'description', 'category', 'level', 'hours', 'cover_key', 'thumbnail_key', 'instructor_name', 'price_cents', 'old_price_cents', 'sales_url', 'is_featured', 'coming_soon', 'sort_order', 'is_published', 'created_at', 'updated_at'],
         {
           id: c.id,
           slug: c.slug || c.codigo || c.id,
@@ -89,6 +97,7 @@ export function buildImportSql({ profiles = [], courses = [], modules = [], less
           hours: c.horas ?? null,
           cover_key: c.cover || c.poster || c.hero || null,
           thumbnail_key: c.poster || c.cover || null,
+          instructor_name: looksLikeHumanName(c.instructor_id) ? c.instructor_id.trim() : null,
           price_cents: c.preco ?? null,
           old_price_cents: c.preco_antigo ?? null,
           sales_url: c.sales_url ?? null,

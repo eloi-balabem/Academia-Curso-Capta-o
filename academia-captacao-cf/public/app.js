@@ -10,6 +10,13 @@ const escapeHtml = (value) =>
 const BRAND_BASE = 'https://academy-cursos.vercel.app/brand/';
 const AUTHOR = 'Innovarch';
 
+function isComing(course) {
+  return course.coming_soon === 1 && course.is_published !== 1;
+}
+function authorOf(course) {
+  return course.instructor_name || (isComing(course) ? 'MH Assessoria' : AUTHOR);
+}
+
 // ---------- Estado ----------
 let accessToken = localStorage.getItem('academia_access_token') || '';
 let refreshToken = localStorage.getItem('academia_refresh_token') || '';
@@ -145,6 +152,7 @@ function hoursLabel(course) {
 }
 
 function priceHtml(course) {
+  if (isComing(course)) return '<span class="coming-note">Em breve</span>';
   if (course.price_cents == null) return '';
   const old =
     course.old_price_cents && course.old_price_cents > course.price_cents
@@ -195,24 +203,48 @@ function createCourseCard(course) {
   body.innerHTML = `
     <h3>${escapeHtml(course.title)}</h3>
     <p class="sub">${escapeHtml(course.subtitle || course.description || '')}</p>
-    <span class="by">${AUTHOR}</span>
+    <span class="by">${escapeHtml(authorOf(course))}</span>
     ${metaParts.length ? `<span class="meta">◷ ${escapeHtml(metaParts.join(' · '))}</span>` : ''}
-    ${course.price_cents != null ? `<span class="price">${priceHtml(course)}</span>` : ''}`;
+    ${course.price_cents != null || isComing(course) ? `<span class="price">${priceHtml(course)}</span>` : ''}`;
   body.prepend(tags);
   card.appendChild(body);
   card.addEventListener('click', () => loadCourseDetail(course.slug));
   return card;
 }
 
+function matchesFilters(c, q) {
+  const matchCat = !filters.category || (c.category || 'Geral') === filters.category;
+  const matchQ =
+    !q || `${c.title} ${c.subtitle || ''} ${c.description || ''} ${c.category || ''}`.toLowerCase().includes(q);
+  return matchCat && matchQ;
+}
+
+function renderChips() {
+  const wrap = $('filter-chips');
+  if (!wrap) return;
+  const counts = new Map();
+  allCourses.forEach((c) => counts.set(c.category || 'Geral', (counts.get(c.category || 'Geral') || 0) + 1));
+  wrap.innerHTML = '';
+  const mk = (label, value, n) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `fchip${filters.category === value ? ' active' : ''}`;
+    b.innerHTML = `${escapeHtml(label)}${n != null ? `<span class="n">${n}</span>` : ''}`;
+    b.addEventListener('click', () => {
+      filters.category = value;
+      applyFilters();
+    });
+    wrap.appendChild(b);
+  };
+  mk('Todos', null, null);
+  [...counts.entries()].sort((a, b) => b[1] - a[1]).forEach(([name, n]) => mk(name, name, n));
+}
+
 function applyFilters() {
+  renderChips();
   const q = filters.query.trim().toLowerCase();
-  const list = allCourses.filter((c) => {
-    const matchCat = !filters.category || (c.category || 'Geral') === filters.category;
-    const matchQ =
-      !q ||
-      `${c.title} ${c.subtitle || ''} ${c.description || ''} ${c.category || ''}`.toLowerCase().includes(q);
-    return matchCat && matchQ;
-  });
+  const list = allCourses.filter((c) => c.is_published === 1 && matchesFilters(c, q));
+  const coming = allCourses.filter((c) => isComing(c) && matchesFilters(c, q));
   const grid = $('courses-grid');
   grid.innerHTML = '';
   list.forEach((c) => grid.appendChild(createCourseCard(c)));
@@ -220,11 +252,23 @@ function applyFilters() {
   $('catalog-title').textContent = filters.query
     ? `Resultados para "${filters.query}"`
     : filters.category || 'Cursos em Destaque';
+
+  const comingGrid = $('coming-grid');
+  comingGrid.innerHTML = '';
+  coming.forEach((c) => comingGrid.appendChild(createCourseCard(c)));
+  const totalComing = allCourses.filter(isComing).length;
+  $('section-coming').classList.toggle('hidden', coming.length === 0);
+  $('coming-count').textContent = totalComing;
 }
 
 function renderHome() {
   // Destaques do hero
-  const featured = [...allCourses.filter((c) => c.is_featured === 1), ...allCourses].slice(0, 3);
+  const published = allCourses.filter((c) => c.is_published === 1);
+  const featured = [];
+  for (const c of [...published.filter((x) => x.is_featured === 1), ...published]) {
+    if (!featured.some((f) => f.id === c.id)) featured.push(c);
+    if (featured.length === 3) break;
+  }
   const featList = $('featured-list');
   featList.innerHTML = '';
   featured.forEach((course) => {
@@ -234,7 +278,7 @@ function renderHome() {
     btn.appendChild(coverElement(course, 'feat-cover'));
     const info = document.createElement('span');
     info.innerHTML = `
-      <span class="kicker">Em destaque · ${AUTHOR}</span>
+      <span class="kicker">Em destaque · ${escapeHtml(authorOf(course))}</span>
       <b>${escapeHtml(course.title)}</b>
       <p>${escapeHtml(course.subtitle || course.description || '')}</p>`;
     btn.appendChild(info);
@@ -268,12 +312,13 @@ function renderHome() {
   // Seções por categoria (2 principais)
   const sections = $('category-sections');
   sections.innerHTML = '';
-  [...counts.keys()].slice(0, 2).forEach((name) => {
+  const pubCats = [...new Set(published.map((c) => c.category || 'Geral'))].slice(0, 2);
+  pubCats.forEach((name) => {
     const wrap = document.createElement('section');
     wrap.innerHTML = `<div class="section-head"><h2>${escapeHtml(name)}</h2><a href="#">Ver todos</a></div>`;
     const grid = document.createElement('div');
     grid.className = 'grid';
-    allCourses.filter((c) => (c.category || 'Geral') === name).forEach((c) => grid.appendChild(createCourseCard(c)));
+    published.filter((c) => (c.category || 'Geral') === name).forEach((c) => grid.appendChild(createCourseCard(c)));
     wrap.appendChild(grid);
     wrap.querySelector('a').addEventListener('click', (e) => {
       e.preventDefault();
@@ -310,7 +355,7 @@ async function loadCourseDetail(slug) {
 
     const url = coverUrl(course);
     $('detail-bg').style.backgroundImage = url ? `url("${url}")` : '';
-    $('detail-eyebrow').textContent = [course.category, course.level, AUTHOR].filter(Boolean).join(' · ');
+    $('detail-eyebrow').textContent = [course.category, course.level, authorOf(course)].filter(Boolean).join(' · ');
     $('detail-title').textContent = course.title;
     $('detail-subtitle').textContent = course.subtitle || '';
     $('detail-description').textContent = course.description || '';
@@ -327,9 +372,11 @@ async function loadCourseDetail(slug) {
         meta.appendChild(chip);
       });
 
-    $('detail-price').innerHTML = priceHtml(course);
+    $('detail-price').innerHTML = isComing(course)
+      ? '<span class="now">Em breve</span><span class="inst">Em produção pelas produtoras parceiras</span>'
+      : priceHtml(course);
     const salesBtn = $('detail-sales-btn');
-    if (course.sales_url && !enrolled) {
+    if (course.sales_url && !enrolled && !isComing(course)) {
       salesBtn.href = course.sales_url;
       salesBtn.classList.remove('hidden');
     } else {

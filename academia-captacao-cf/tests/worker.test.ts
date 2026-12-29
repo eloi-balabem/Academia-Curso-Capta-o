@@ -95,6 +95,32 @@ function createMockEnv(): Env {
     ],
   ]);
 
+  const extraCourses: Record<string, unknown>[] = [
+    {
+      id: 'crs-em-breve',
+      slug: 'curso-em-breve',
+      title: 'Curso Em Breve',
+      description: 'Em produção',
+      thumbnail_key: null,
+      is_published: 0,
+      coming_soon: 1,
+      created_at: '2026-01-01T00:00:00.000Z',
+      updated_at: '2026-01-01T00:00:00.000Z',
+    },
+    {
+      id: 'crs-rascunho',
+      slug: 'curso-rascunho',
+      title: 'Curso Rascunho',
+      description: 'Não publicar',
+      thumbnail_key: null,
+      is_published: 0,
+      coming_soon: 0,
+      created_at: '2026-01-01T00:00:00.000Z',
+      updated_at: '2026-01-01T00:00:00.000Z',
+    },
+  ];
+  for (const c of extraCourses) courses.set(String(c.id), c);
+
   const modules = [
     { id: 'mod-1', course_id: 'crs-captacao-101', title: 'Módulo 1', sort_order: 1 },
   ];
@@ -185,7 +211,11 @@ function createMockEnv(): Env {
         },
         async all<T>(): Promise<{ results: T[] }> {
           if (sql.includes('FROM courses')) {
-            const list = [...courses.values()].filter((c) => !sql.includes('is_published = 1') || c.is_published === 1);
+            const list = [...courses.values()].filter((c) => {
+              if (!sql.includes('is_published = 1')) return true;
+              if (sql.includes('coming_soon = 1')) return c.is_published === 1 || c.coming_soon === 1;
+              return c.is_published === 1;
+            });
             return { results: list as T[] };
           }
           if (sql.includes('FROM modules')) {
@@ -532,4 +562,21 @@ test('Admin can upload media to R2; student is blocked; bad MIME gets 415', asyn
   assert.equal(ok.status, 200);
   const body = (await ok.json()) as { media_url: string };
   assert.equal(body.media_url, '/api/media/les-paid-1');
+});
+
+test('Coming-soon course is listable/accessible; plain draft stays hidden', async () => {
+  const env = createMockEnv();
+
+  const listRes = await worker.fetch(new Request('http://localhost:8787/api/courses'), env);
+  assert.equal(listRes.status, 200);
+  const listBody = (await listRes.json()) as { courses: { slug: string }[] };
+  const slugs = listBody.courses.map((c) => c.slug);
+  assert.ok(slugs.includes('curso-em-breve'));
+  assert.ok(!slugs.includes('curso-rascunho'));
+
+  const soonDetail = await worker.fetch(new Request('http://localhost:8787/api/courses/curso-em-breve'), env);
+  assert.equal(soonDetail.status, 200);
+
+  const draftDetail = await worker.fetch(new Request('http://localhost:8787/api/courses/curso-rascunho'), env);
+  assert.equal(draftDetail.status, 404);
 });

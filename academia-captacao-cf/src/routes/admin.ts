@@ -37,6 +37,7 @@ export async function handleAdminCreateCourse(request: Request, env: Env): Promi
     level?: string;
     hours?: number;
     cover_key?: string;
+    instructor_name?: string;
     price_cents?: number;
     old_price_cents?: number;
     sales_url?: string;
@@ -56,8 +57,8 @@ export async function handleAdminCreateCourse(request: Request, env: Env): Promi
   await env.DB.prepare(
     `INSERT INTO courses (id, slug, title, description, is_published,
        subtitle, category, level, hours, cover_key, price_cents, old_price_cents,
-       sales_url, is_featured, coming_soon, sort_order)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       sales_url, is_featured, coming_soon, sort_order, instructor_name)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   )
     .bind(
       id,
@@ -76,6 +77,7 @@ export async function handleAdminCreateCourse(request: Request, env: Env): Promi
       body.is_featured ? 1 : 0,
       body.coming_soon ? 1 : 0,
       Math.floor(body.sort_order ?? 0),
+      optionalText(body.instructor_name),
     )
     .run();
 

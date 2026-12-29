@@ -316,6 +316,18 @@ button { font-family: inherit; }
   border-radius: 9px; font-size: 14px; background: #fff;
 }
 
+/* ---------- Filtros do catálogo / cursos em breve ---------- */
+.filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 20px; }
+.filters .fchip {
+  cursor: pointer; background: var(--bg2); border: 1px solid var(--line); color: var(--txt2);
+  font-size: 12.5px; font-weight: 600; padding: 7px 13px; border-radius: 999px; font-family: inherit;
+  transition: border-color .15s, background .15s, color .15s;
+}
+.filters .fchip:hover { border-color: var(--accent-line); color: var(--accent-ink); }
+.filters .fchip.active { background: var(--petrol2); border-color: var(--petrol2); color: #fff; }
+.filters .fchip .n { opacity: .65; font-weight: 700; margin-left: 4px; }
+.coming-note { display: block; margin-top: 2px; font-size: 12.5px; color: var(--gold-ink); font-weight: 700; }
+
 /* ---------- Responsivo ---------- */
 @media (max-width: 1180px) {
   .hero { grid-template-columns: 1fr; }
