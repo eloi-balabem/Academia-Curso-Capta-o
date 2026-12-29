@@ -11,6 +11,8 @@
  * Opções:
  *   --out <caminho>   arquivo de saída (padrão: imports/supabase_import.sql)
  *   --dry-run         só imprime as contagens, sem escrever o arquivo
+ *   --admin-only      começa limpo: importa apenas perfis admin/proprietário
+ *                     (alunos, matrículas e progresso deles ficam de fora)
  *
  * Somente leitura na origem: usa a API REST (PostgREST) com service role.
  * O arquivo gerado contém dados reais — nunca faça commit dele (ver .gitignore).
@@ -34,7 +36,22 @@ function boolToInt(value) {
 
 export function mapRole(papel) {
   const normalized = String(papel ?? '').toLowerCase();
-  return normalized.includes('admin') ? 'admin' : 'student';
+  // Valores reais da base atual: 'proprietario' (dono) e 'aluno'.
+  return normalized.includes('admin') || normalized.includes('proprietario') || normalized.includes('owner')
+    ? 'admin'
+    : 'student';
+}
+
+/** Filtra a exportação para apenas administradores/proprietários (base nova vazia de alunos). */
+export function filterAdminOnly(data) {
+  const profiles = (data.profiles ?? []).filter((p) => mapRole(p.papel) === 'admin');
+  const keepIds = new Set(profiles.map((p) => p.id));
+  return {
+    ...data,
+    profiles,
+    enrollments: (data.enrollments ?? []).filter((e) => keepIds.has(e.user_id)),
+    progress: (data.progress ?? []).filter((pr) => keepIds.has(pr.user_id)),
+  };
 }
 
 export function d1UserId(supabaseUserId) {
@@ -216,7 +233,7 @@ export async function main(argv = process.argv.slice(2)) {
     );
   }
 
-  const data = {
+  let data = {
     profiles: await fetchTable(baseUrl, serviceKey, 'profiles'),
     courses: await fetchTable(baseUrl, serviceKey, 'courses'),
     modules: await fetchTable(baseUrl, serviceKey, 'modules'),
@@ -224,6 +241,11 @@ export async function main(argv = process.argv.slice(2)) {
     enrollments: await fetchTable(baseUrl, serviceKey, 'enrollments'),
     progress: await fetchTable(baseUrl, serviceKey, 'progress'),
   };
+
+  if (argv.includes('--admin-only')) {
+    data = filterAdminOnly(data);
+    console.log('--admin-only: apenas administradores/proprietários serão importados (alunos fora).');
+  }
 
   console.log(
     `Perfis: ${data.profiles.length} | Cursos: ${data.courses.length} | Módulos: ${data.modules.length} | ` +

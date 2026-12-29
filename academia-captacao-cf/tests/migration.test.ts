@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 // @ts-expect-error - script .mjs sem tipos
-import { buildImportSql, mapRole } from '../scripts/migrate-from-supabase.mjs';
+import { buildImportSql, filterAdminOnly, mapRole } from '../scripts/migrate-from-supabase.mjs';
 
 test('mapRole só promove admin quando o papel atual é admin', () => {
   assert.equal(mapRole('admin'), 'admin');
+  assert.equal(mapRole('proprietario'), 'admin'); // papel real do dono na base atual
   assert.equal(mapRole('administrador'), 'admin');
   assert.equal(mapRole('aluno'), 'student');
   assert.equal(mapRole(null), 'student');
@@ -98,4 +99,26 @@ test('buildImportSql mapeia os campos reais (PT) e escapa aspas', () => {
   // matrícula e progresso mapeados
   assert.match(sql, /'hotmart'/);
   assert.match(sql, /INSERT OR IGNORE INTO lesson_progress/);
+});
+
+test('filterAdminOnly keeps only owner profiles and their enrollments/progress', () => {
+  const filtered = filterAdminOnly({
+    profiles: [
+      { id: 'owner-1', papel: 'proprietario' },
+      { id: 'student-1', papel: 'aluno' },
+      { id: 'student-2', papel: 'aluno' },
+    ],
+    courses: [],
+    modules: [],
+    lessons: [],
+    enrollments: [
+      { user_id: 'owner-1', course_id: 'c1' },
+      { user_id: 'student-1', course_id: 'c1' },
+      { user_id: 'student-2', course_id: 'c2' },
+    ],
+    progress: [{ user_id: 'student-1', lesson_id: 'l1' }],
+  });
+  assert.deepEqual(filtered.profiles.map((p) => p.id), ['owner-1']);
+  assert.deepEqual(filtered.enrollments.map((e) => e.user_id), ['owner-1']);
+  assert.equal(filtered.progress.length, 0);
 });

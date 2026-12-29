@@ -55,6 +55,7 @@ export SUPABASE_URL=https://SEU-PROJETO.supabase.co
 export SUPABASE_SERVICE_ROLE_KEY=...
 
 npm run db:export:supabase          # gera imports/supabase_import.sql (ignorado pelo git)
+npm run db:export:supabase -- --admin-only   # base nova vazia: só o dono/admin (alunos ficam na origem)
 npx wrangler d1 execute academia-captacao-db --remote --file=imports/supabase_import.sql
 ```
 
